@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#0f3047"/>
+  <g transform="translate(2 5) scale(.88)">
+  <path d="M32 57C10 42 6 33 6 26c0-14 19-18 26-4 7-14 26-10 26 4 0 7-4 16-26 31z" fill="#ff4d68"/>
+  <g transform="rotate(20 44 18)">
+    <path d="M32 17C33 3 49-1 58 11c-5-2-6 1-3 6z" fill="#c9203e"/>
+    <path d="M32 18h23" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="59" cy="10" r="4.500" fill="#fff"/>
+  </g>
+  </g>
+</svg>
