@@ -73,14 +73,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #letter article:focus{outline:0}
 #letter h2{font-size:clamp(32px,7vw,44px);color:#a91a35;margin-bottom:12px}
 #letter p{margin:0 0 13px;font-size:18px;line-height:1.6}
-#letter h2,#letter p,#letter article button{animation:ink 1.3s both}
+#letter h2,#letter p,#hug{opacity:0}
+#letter .in{opacity:1;animation:ink 1.3s}
+#listen{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 14px!important;padding:8px 16px 8px 12px;border-radius:99px;background:#fbdfe2;color:#a91a35;font-size:15px}
+#listen svg{width:20px;fill:#a91a35}
 #letter .sign{font:800 25px/1.2 "Gemunu Libre",Yaldevi,"Nirmala UI",sans-serif;color:#a91a35;margin-top:18px}
 #end{position:fixed;left:16px;right:16px;bottom:max(20px,3vh);display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:ink 1.5s 2.5s both}
 #end button{padding:10px 18px;border-radius:99px;background:#7c1830;color:#fff;font-size:16px}
 @keyframes ink{from{opacity:0}}
 #letter button{margin-top:10px}
 @keyframes rise{from{transform:translateY(60px) scale(.92);opacity:0}}
-@media(prefers-reduced-motion:reduce){#box,#letter article,#letter h2,#letter p,#letter article button,#end{animation:none}#lid,#say{transition:none}}
+@media(prefers-reduced-motion:reduce){#box,#letter article,#letter .in,#end{animation:none}#lid,#say{transition:none}}
 </style>
 </head>
 <body>
@@ -133,14 +136,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 
 <section id="letter" hidden>
   <article tabindex="-1" aria-labelledby="hello">
+    <button id="listen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.500v13q0 1.500 1.400.7l10.500-6.300q1.200-.9 0-1.800L6.400 2.800Q5 2 5 3.500z"/></svg>මගේ කටහඬින් අහන්න</button>
     <h2 id="hello">මගේ ආදරේට,</h2>
-    <p style="animation-delay:0.8s">මේ නත්තලට මට ඕන එකම තෑග්ග ඔයා.</p>
-    <p style="animation-delay:1.9s">උදේ ඇහැරෙද්දිත්, රෑ නිදාගන්න කලිනුත් මගේ හිතේ ඉන්නේ ඔයා. ඔයා ළඟ නැති හැම දවසකම මට පාළුයි.</p>
-    <p style="animation-delay:3.0s">ඒත් අපි අතර කොච්චර දුරක් තිබුණත්, මගේ ආදරේ කවදාවත් අඩු වෙන්නේ නෑ. ඔයා තමයි මගේ හැමදේම.</p>
-    <p style="animation-delay:4.1s">ඉක්මනට එන්න. ඔයාව තදින් බදාගන්න මම බලාගෙන ඉන්නවා.</p>
-    <p style="animation-delay:5.2s">සුබ නත්තලක්, මගේ පණ. මම ඔයාට ගොඩක් ආදරෙයි.</p>
-    <p style="animation-delay:6.3s" class="sign">ඔයාගේම කෙල්ල</p>
-    <button class="main" id="hug" style="animation-delay:7.4s">මාව බදාගන්න</button>
+    <p>මේ නත්තලට මට ඕන එකම තෑග්ග ඔයා.</p>
+    <p>උදේ ඇහැරෙද්දිත්, රෑ නිදාගන්න කලිනුත් මගේ හිතේ ඉන්නේ ඔයා. ඔයා ළඟ නැති හැම දවසකම මට පාළුයි.</p>
+    <p>ඒත් අපි අතර කොච්චර දුරක් තිබුණත්, මගේ ආදරේ කවදාවත් අඩු වෙන්නේ නෑ. ඔයා තමයි මගේ හැමදේම.</p>
+    <p>ඉක්මනට එන්න. ඔයාව තදින් බදාගන්න මම බලාගෙන ඉන්නවා.</p>
+    <p>සුබ නත්තලක්, මගේ පණ. මම ඔයාට ගොඩක් ආදරෙයි.</p>
+    <p class="sign">ඔයාගේම කෙල්ල</p>
+    <button class="main" id="hug">මාව බදාගන්න</button>
   </article>
 </section>
 
@@ -217,41 +221,41 @@ function breakHeart(){
 }
 function burst(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,6.3),v=rnd(40,220);S.bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:rnd(.6,1.5),r:rnd(4,9)})}}
 
-// The letter read aloud: voice/0.mp3 to voice/6.mp3, one per line. Replace the files to use another recording.
-let voice=[],talk=null,timers=[];
-function loadVoice(){
-  if(!ac||voice.length)return;
-  Promise.all([0,1,2,3,4,5,6].map(i=>fetch('voice/'+i+'.mp3?v=2').then(q=>{if(!q.ok)throw Error(q.status);return q.arrayBuffer()}).then(b=>ac.decodeAudioData(b))))
-    .then(v=>voice=v).catch(e=>console.warn('Letter voice did not load',e));
+// The letter read aloud. It is a plain audio element, started right inside a tap, because phones
+// block sound that starts later and iPhones silence Web Audio when the ring switch is off.
+// AT: the second at which each line is spoken; END: when the last one is over.
+const vox=new Audio('voice/letter.mp3'),AT=[1.5,2.78,6.16,16.18,25.24,31.06,35.98],END=38.7;
+vox.preload='auto';
+let blocked=false,tick=0;
+const duck=v=>{if(bus){bus.gain.cancelScheduledValues(ac.currentTime);bus.gain.setTargetAtTime(v,ac.currentTime,.5)}};
+function quiet(){clearInterval(tick);vox.pause();duck(1)}
+function speak(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  blocked=false;vox.muted=muted;if(vox.currentTime)vox.currentTime=0;
+  vox.play().then(()=>duck(.3)).catch(e=>{if(e.name!=='AbortError'){blocked=true;console.warn('Letter voice did not start',e)}});
 }
-function quiet(){
-  timers.forEach(clearTimeout);timers=[];
-  if(!talk)return;
-  const t=ac.currentTime,old=talk;talk=null;
-  old.gain.setTargetAtTime(0,t,.12);setTimeout(()=>old.disconnect(),900);
-  bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(1,t,.6);
-}
-// Show each line as it is spoken; without sound the lines simply follow each other.
+vox.onended=()=>duck(1);
+// Show each line as it is spoken; without the voice the lines simply follow each other.
 function readLetter(){
-  quiet();
-  const a=$('letter').firstElementChild,lines=[...a.querySelectorAll('h2,p')],on=voice.length===lines.length&&!muted;
-  let t=.9;
-  if(on){talk=ac.createGain();talk.connect(ac.destination);bus.gain.setTargetAtTime(.3,ac.currentTime,.4)}
-  const show=(e,d)=>{e.style.animation='none';void e.offsetWidth;e.style.animation='';e.style.animationDelay=d+'s'};
-  lines.forEach((e,i)=>{
-    show(e,on?t:i*1.1);
-    if(!on)return;
-    const q=ac.createBufferSource();q.buffer=voice[i];q.connect(talk);q.start(ac.currentTime+t);
-    timers.push(setTimeout(()=>e.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'}),t*1000));
-    t+=voice[i].duration+.15;
-  });
-  show($('hug'),on?t:7.4);
-  if(on){bus.gain.setTargetAtTime(1,ac.currentTime+t,.8);timers.push(setTimeout(()=>$('hug').scrollIntoView({block:'nearest'}),t*1000))}
+  clearInterval(tick);
+  const lines=[...$('letter').querySelectorAll('h2,p'),$('hug')],t0=performance.now();
+  let alone=false;
+  lines.forEach(e=>e.classList.remove('in'));
+  const go=()=>{
+    const t=(performance.now()-t0)/1000;
+    if(blocked||vox.error||muted||t>4&&!vox.currentTime)alone=true;
+    lines.forEach((e,i)=>{
+      if(e.classList.contains('in')||(alone?t<i*1.1:vox.currentTime<(AT[i]??END)))return;
+      e.classList.add('in');e.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
+    });
+    if(lines.every(e=>e.classList.contains('in')))clearInterval(tick);
+  };
+  tick=setInterval(go,100);go();
 }
 
 function play(){
   try{ac=ac||new (window.AudioContext||webkitAudioContext)();muted||ac.resume();bus&&bus.disconnect();bus=ac.createGain();bus.connect(ac.destination)}catch(e){}
-  quiet();loadVoice();
+  quiet();vox.load();
   reset();S.mode='play';$('start').hidden=$('gift').hidden=$('letter').hidden=$('end').hidden=true;$('route').hidden=false;$('say').classList.remove('on');$('gift').className='';
 }
 function arrive(){
@@ -264,6 +268,7 @@ function arrive(){
 function showGift(){$("say").classList.remove("on");S.mode='gift';$('route').hidden=true;$('gift').hidden=false;$('box').focus({preventScroll:true})}
 function openGift(){
   if(S.mode!=='gift')return;
+  speak();
   S.mode='letter';$('gift').className='open';burst(W/2,H*.42,calm?12:46);
   let t=.4;SONG.forEach(([f,b])=>{note(f,t,b*.56+.9,1);t+=b*.56});
   setTimeout(()=>{if(S.mode==='letter'){$('gift').hidden=true;showLetter()}},750);
@@ -511,9 +516,9 @@ addEventListener('keyup',e=>{S.keys[e.key]=0});
 addEventListener('blur',()=>{S.keys={}});
 addEventListener('resize',size);
 $('go').onclick=$('again').onclick=play;
-$('hug').onclick=hug;$('reread').onclick=showLetter;
+$('hug').onclick=hug;$('reread').onclick=()=>{speak();showLetter()};$('listen').onclick=speak;
 $('box').onclick=openGift;
-$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);if(ac)muted?ac.suspend():ac.resume()};
+$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);vox.muted=muted;if(ac)muted?ac.suspend():ac.resume()};
 
 window.snowGame={S,step,draw};
 size();
