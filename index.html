@@ -34,9 +34,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 
 #start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:max(84px,11vh) 20px max(28px,6vh);pointer-events:none}
 #start h1{font-size:clamp(46px,11vw,92px);text-shadow:0 3px 0 #0f3047}
-#start p{max-width:30ch;margin:0 auto 18px;font-size:18px;background:#0f3047e0;border-radius:18px;padding:12px 18px}
-#start button{pointer-events:auto}
-#start small{display:block;margin-top:16px;color:#0f3047;font-size:15px;font-weight:600}
+#start p{margin:12px auto 0;white-space:nowrap;font-size:clamp(17px,5.2vw,24px);line-height:1.4;text-shadow:0 1px 8px #0f3047,0 0 2px #0f3047}
+#how{width:min(460px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:22px;padding:20px 10px 44px;box-shadow:0 7px 0 #e7b3b8}
+#how ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#how li{padding:0 8px;font-size:15px;line-height:1.35;font-weight:600}
+#how li+li{border-left:2px dotted #e7b3b8}
+#how svg{display:block;height:62px;margin:0 auto 10px;overflow:visible}
+#start button{pointer-events:auto;margin-top:-28px;position:relative}
+#drag{animation:drag 1.8s ease-in-out infinite}
+@keyframes drag{0%,100%{transform:translateY(-6px)}50%{transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#drag{animation:none}}
 
 #gift{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;padding-bottom:16vh}
 #box{background:none;padding:0;width:min(180px,40vw);animation:bob 1.6s ease-in-out infinite}
@@ -71,11 +78,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <div id="say" aria-live="polite"></div>
 
 <section id="start">
-  <h1>Snow Way Home</h1>
   <div>
-    <p>ඔයා දුර හිටියත්, මම හැමදාම ඔයා එනකන් බලාගෙන ඉන්නවා. හදවත් 11ක් අල්ලගෙන මගේ ළඟට එන්න.</p>
+    <h1>Snow Way Home</h1>
+    <p>මම ඔයා එනකන් බලාගෙන ඉන්නවා</p>
+  </div>
+  <div>
+    <div id="how"><ul>
+      <li><svg viewBox="0 0 70 62" aria-hidden="true">
+        <path d="M14 20V7m-6 6 6-7 6 7M14 42v13m-6-6 6 7 6-7" fill="none" stroke="#d92b45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g id="drag"><path d="M34 53c-4-6-10-11-10-15 0-4 5-4 8 0V15c0-6 8-6 8 0v13c2-3 7-2 7 2 2-3 7-2 7 2 2-2 6-1 6 3v9c0 6-3 9-5 13z" fill="#d29a72"/><path d="M33 51h24v8H33z" fill="#2d6f9f"/><path d="M40 28v8m7-6v7m7-5v6" stroke="#a56f4c" stroke-width="2" stroke-linecap="round"/></g>
+      </svg>ඇඟිල්ල උඩට පහළට අදින්න</li>
+      <li><svg viewBox="0 0 70 62" aria-hidden="true"><path d="M33 56C-6 30 14-2 33 19 52-2 72 30 33 56z" fill="#d92b45"/><path d="M17 24c1-6 5-8 9-7" fill="none" stroke="#ffb3bd" stroke-width="4" stroke-linecap="round"/><path d="M59 20c-9-6-4-13 0-8 4-5 9 2 0 8z" fill="#ff7288"/></svg>හදවත් 11ක් අල්ලගන්න</li>
+      <li><svg viewBox="0 0 70 62" aria-hidden="true"><path d="M16 50a13 13 0 0 1 0-25 19 19 0 0 1 36-3 14 14 0 0 1 2 28z" fill="#8fb0bf"/><path d="M23 28l8 4m16-4-8 4M30 43q5-5 10 0" fill="none" stroke="#23475c" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="36" r="2.500" fill="#23475c"/><circle cx="41" cy="36" r="2.500" fill="#23475c"/></svg>හිම වලාකුළු මඟ හරින්න</li>
+    </ul></div>
     <button class="main" id="go">මගේ ළඟට එන්න</button>
-    <small>ඇඟිල්ල උඩට පහළට අදින්න</small>
   </div>
 </section>
 
@@ -139,8 +155,13 @@ function size(){
   cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
   if(!S.y)S.y=S.ty=H*.5;
   S.flakes=Array.from({length:Math.min(170,Math.round(W*H/5500))},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(1,3.6),s:rnd(0,6)}));
-  if(S.mode==='start')reset();
+  if(S.mode==='start'){reset();fit()}
   else if(S.mode!=='play'&&S.mode!=='arrive')S.items=S.items.filter(i=>Math.abs(i.x-S.cam-W/2)>=115*u);
+}
+// Place the opening sleigh in the gap between the title and the instructions.
+function fit(){
+  const a=$('start').firstElementChild.getBoundingClientRect().bottom,b=$('how').getBoundingClientRect().top;
+  S.fs=clamp((b-a-34)/116,.5,1.9*u);S.fy=(a+b)/2+20*S.fs;
 }
 function reset(){
   Object.assign(S,{n:0,p:0,cam:0,dizzy:0,hearts:[],clouds:[],bits:[],items:[],next:.8,sea:1e9,land:1e9,nextItem:20,arr:0,ty:H*.5,y:H*.5});
@@ -239,7 +260,7 @@ function step(dt){
     const k=Math.max(0,(S.arr-.45)/.55),q=k*k*(3-2*k);
     S.x=clamp(W*.24,70,260)*(1-q)+(W/2-95*u)*q;S.y+=((S.arr<.45?H*.4:ground()-14*u)-S.y)*Math.min(1,dt*(1.5+5*k));
     if(S.arr>=1){S.mode='meet';S.walk=0;$('route').hidden=true}
-  }else if(S.mode==='start'){S.x=W/2;S.y=H*.47+Math.sin(S.t*1.6)*10}
+  }else if(S.mode==='start'){S.x=W/2;S.y=S.fy+Math.sin(S.t*1.6)*6}
   else if(S.mode==='meet'){S.walk=Math.min(1,S.walk+dt/1.5);S.x=W/2-(95-(95-gap())*S.walk)*u;if(S.walk>=1){burst(W/2,ground()-100*u,calm?5:14);showGift()}}
   else S.x=W/2-gap()*u;
   if(S.mode==='hug'){S.hug=Math.min(1,S.hug+dt*.8);if(!calm&&Math.random()<dt*2.2)S.bits.push({x:W/2+rnd(-50,50)*u,y:ground()-105*u,vx:rnd(-14,14),vy:-150,l:1.8,r:rnd(4,9)})}
@@ -404,7 +425,7 @@ function draw(){
       if(S.mode==='hug')person(mx,foot,z,{...her,armOnly:1});
       if(S.mode!=='meet')heart(W/2,G-116*u+(calm?0:Math.sin(S.t*3)*3),(10+(S.mode==='hug'?8*S.hug:0))*u,'#e22d4c')}
   }
-  if(!sit)sleigh(S.x,S.y,(S.mode==='start'?1.9:1.1)*u,{dizzy:S.dizzy>0,tilt:S.dizzy?Math.sin(S.t*22)*.2:clamp((S.ty-S.y)*.003,-.3,.3)*(S.mode==='play')});
+  if(!sit)sleigh(S.x,S.y,S.mode==='start'?S.fs:1.1*u,{dizzy:S.dizzy>0,tilt:S.dizzy?Math.sin(S.t*22)*.2:clamp((S.ty-S.y)*.003,-.3,.3)*(S.mode==='play')});
   g.fillStyle='#fff';g.beginPath();for(const f of S.flakes){g.moveTo(f.x+f.r,f.y);g.arc(f.x,f.y,f.r,0,7)}g.fill();
   for(const b of S.bits){g.globalAlpha=Math.min(1,b.l*2);heart(b.x,b.y,b.r,b.r>6.5?'#ff5b76':'#fff')}
   g.globalAlpha=1;
@@ -424,6 +445,7 @@ $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted)
 
 window.snowGame={S,step,draw};
 size();
+document.fonts?.ready.then(()=>S.mode==='start'&&fit());
 let last=performance.now();
 const loop=t=>{step(Math.min(.04,Math.max(0,(t-last)/1000)));last=t;draw();requestAnimationFrame(loop)};
 requestAnimationFrame(loop);
