@@ -209,7 +209,7 @@ function burst(x,y,n){for(let i=0;i<n;i++){const a=rnd(0,6.3),v=rnd(40,220);S.bi
 let voice=[],talk=null,timers=[];
 function loadVoice(){
   if(!ac||voice.length)return;
-  Promise.all([0,1,2,3,4,5,6].map(i=>fetch('voice/'+i+'.mp3').then(q=>{if(!q.ok)throw Error(q.status);return q.arrayBuffer()}).then(b=>ac.decodeAudioData(b))))
+  Promise.all([0,1,2,3,4,5,6].map(i=>fetch('voice/'+i+'.mp3?v=2').then(q=>{if(!q.ok)throw Error(q.status);return q.arrayBuffer()}).then(b=>ac.decodeAudioData(b))))
     .then(v=>voice=v).catch(e=>console.warn('Letter voice did not load',e));
 }
 function quiet(){
